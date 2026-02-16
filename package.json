@@ -1,0 +1,21 @@
+{
+  "name": "floorplan-sketch",
+  "version": "0.1.0",
+  "description": "Lightweight JSON-based 2D drawing app for house projects",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node tests/model.test.js",
+    "convert": "node src/floorplan-to-svg.js"
+  },
+  "keywords": [
+    "floor-plan",
+    "cad",
+    "drawing",
+    "svg",
+    "house-projects"
+  ],
+  "author": "Chris Cason",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

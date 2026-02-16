@@ -1,0 +1,68 @@
+{
+  "project": "Simple Room",
+  "unit": "feet",
+  "scale": 0.25,
+  "rooms": [
+    {
+      "id": "living-room",
+      "name": "Living Room",
+      "position": { "x": 0, "y": 0 },
+      "walls": [
+        {
+          "id": "wall-north",
+          "from": { "x": 0, "y": 0 },
+          "to": { "x": 15, "y": 0 },
+          "thickness": 0.5
+        },
+        {
+          "id": "wall-east",
+          "from": { "x": 15, "y": 0 },
+          "to": { "x": 15, "y": 12 },
+          "thickness": 0.5
+        },
+        {
+          "id": "wall-south",
+          "from": { "x": 15, "y": 12 },
+          "to": { "x": 0, "y": 12 },
+          "thickness": 0.5
+        },
+        {
+          "id": "wall-west",
+          "from": { "x": 0, "y": 12 },
+          "to": { "x": 0, "y": 0 },
+          "thickness": 0.5
+        }
+      ],
+      "doors": [
+        {
+          "id": "door-main",
+          "wall": "wall-west",
+          "position": 5,
+          "width": 3,
+          "swing": "in-right"
+        }
+      ],
+      "annotations": [
+        {
+          "type": "dimension",
+          "from": { "x": 0, "y": -1 },
+          "to": { "x": 15, "y": -1 },
+          "label": "15'",
+          "orientation": "horizontal"
+        },
+        {
+          "type": "dimension",
+          "from": { "x": 16, "y": 0 },
+          "to": { "x": 16, "y": 12 },
+          "label": "12'",
+          "orientation": "vertical"
+        },
+        {
+          "type": "note",
+          "position": { "x": 7.5, "y": 6 },
+          "text": "Living Room\n15' × 12'"
+        }
+      ]
+    }
+  ]
+}
