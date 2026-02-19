@@ -1,0 +1,354 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/chrisophus/floorplan-sketch/schema.json",
+  "title": "FloorPlan",
+  "description": "JSON schema for a building floor plan with wall elevations. Designed to be generated or modified by an LLM from plain English instructions, and rendered to SVG floor plans or wall elevations.",
+  "type": "object",
+  "required": ["name", "units", "rooms"],
+  "additionalProperties": false,
+
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Human-readable project name, e.g. 'Main Floor Remodel'"
+    },
+    "units": {
+      "type": "string",
+      "enum": ["feet", "inches", "meters", "centimeters"],
+      "description": "Unit for all measurements in this document. 'feet' is recommended for US residential."
+    },
+    "wall_thickness": {
+      "type": "number",
+      "description": "Default wall thickness used when rendering wall outlines. Interior walls are typically 4.5 inches (0.375 ft), exterior walls 5.5-6 inches (0.5 ft). Expressed in the document's units.",
+      "default": 0.5
+    },
+    "ceiling_height": {
+      "type": "number",
+      "description": "Default floor-to-ceiling height for all rooms. Individual rooms may override this.",
+      "default": 9.0
+    },
+    "rooms": {
+      "type": "array",
+      "description": "All rooms in the floor plan. Each room's position is its SW (southwest) corner offset from the building origin (0,0). Rooms at the same coordinates share walls.",
+      "items": { "$ref": "#/definitions/Room" },
+      "minItems": 1
+    }
+  },
+
+  "definitions": {
+
+    "Room": {
+      "type": "object",
+      "description": "A single room or space. Position is the SW corner. Width extends east, depth extends north. Adjacent rooms share the wall between them — wall items (doors, windows) on that wall should be defined once using adjacent_room to cross-reference.",
+      "required": ["id", "name", "x", "y", "width", "depth", "walls"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier, snake_case recommended, e.g. 'kitchen', 'master_bedroom'",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable room name, e.g. 'Kitchen', 'Master Bedroom'"
+        },
+        "x": {
+          "type": "number",
+          "description": "X coordinate of the SW corner of this room, measured east from origin (0,0). Must be >= 0."
+        },
+        "y": {
+          "type": "number",
+          "description": "Y coordinate of the SW corner of this room, measured north from origin (0,0). Must be >= 0."
+        },
+        "width": {
+          "type": "number",
+          "description": "Room dimension east-to-west (along X axis). Always positive.",
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "description": "Room dimension south-to-north (along Y axis). Always positive.",
+          "exclusiveMinimum": 0
+        },
+        "ceiling_height": {
+          "type": "number",
+          "description": "Floor-to-ceiling height for this room. Overrides the document-level default.",
+          "exclusiveMinimum": 0
+        },
+        "walls": {
+          "type": "object",
+          "description": "The four walls of the room. Each wall is described by its facing direction: which direction you look when facing that wall from inside the room.",
+          "required": ["north", "south", "east", "west"],
+          "additionalProperties": false,
+          "properties": {
+            "north": { "$ref": "#/definitions/Wall" },
+            "south": { "$ref": "#/definitions/Wall" },
+            "east":  { "$ref": "#/definitions/Wall" },
+            "west":  { "$ref": "#/definitions/Wall" }
+          }
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional free-text notes about this room, e.g. renovation plans or special conditions."
+        }
+      }
+    },
+
+    "Wall": {
+      "type": "object",
+      "description": "One face of a room. Contains all items visible on that wall — both structural openings (doors, windows) and finish elements (cabinets, appliances, fixtures). Position 0 for items is always the wall's 'start': the west end for north/south walls, the south end for east/west walls.",
+      "required": ["exterior", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "exterior": {
+          "type": "boolean",
+          "description": "True if this wall faces the outside of the building. Affects rendering (exterior walls are drawn thicker) and determines whether windows have exterior trim."
+        },
+        "adjacent_room": {
+          "type": "string",
+          "description": "If this is a shared interior wall, the id of the room on the other side. The same physical wall is this room's north wall and the adjacent room's south wall (or east/west pair). Structural openings (doors, archways) should be defined in one room's wall items and referenced by the same id in the adjacent room if needed for elevation rendering.",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "wall_thickness": {
+          "type": "number",
+          "description": "Wall thickness override for this specific wall. If omitted, uses the room's or document's default."
+        },
+        "items": {
+          "type": "array",
+          "description": "All items on this wall, ordered by position (left-to-right when facing the wall). Both structural openings (doors, windows) and finish elements (cabinets, appliances) go here. This array is the complete data needed to render a wall elevation.",
+          "items": { "$ref": "#/definitions/WallItem" }
+        }
+      }
+    },
+
+    "WallItem": {
+      "type": "object",
+      "description": "Any item on a wall surface, from a structural door to a cabinet to an outlet. The 'type' field determines which additional properties apply.",
+      "required": ["id", "type", "position", "width"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier across the whole document. Use descriptive names like 'kitchen_north_window' or 'hall_bath_door'.",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "description": "The kind of item. Determines rendering style and which additional fields are valid.",
+          "enum": [
+            "door",
+            "window",
+            "opening",
+            "cabinet_upper",
+            "cabinet_lower",
+            "cabinet_full",
+            "appliance",
+            "fireplace",
+            "shelf",
+            "outlet",
+            "switch",
+            "fixture",
+            "vent",
+            "beam",
+            "note"
+          ]
+        },
+        "position": {
+          "type": "number",
+          "description": "Distance from the wall's start to the left edge of this item (when facing the wall). For north/south walls: measured from the west end. For east/west walls: measured from the south end. Must be >= 0.",
+          "minimum": 0
+        },
+        "width": {
+          "type": "number",
+          "description": "Horizontal extent of the item along the wall. For doors: rough opening width. For windows: rough opening width. For cabinets: face frame width.",
+          "exclusiveMinimum": 0
+        },
+        "bottom_height": {
+          "type": "number",
+          "description": "Height of the item's bottom edge above the finished floor. Defaults: door=0, lower cabinet=0, upper cabinet=54 inches (~4.5 ft), window=36 inches (~3 ft), outlet=18 inches (~1.5 ft), switch=48 inches (~4 ft).",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "description": "Vertical extent of the item. For doors: 6'8\" (6.667 ft) is standard. For windows: varies. For upper cabinets: typically 1.25 ft (15 in). Not required for outlets and switches.",
+          "exclusiveMinimum": 0
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional free-text note about this item, e.g. 'existing window to remain', 'verify rough opening with contractor'."
+        }
+      },
+
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "door" } } },
+          "then": {
+            "description": "A door in a wall. Creates a gap in the wall for floor plan rendering. Shows a door panel and swing arc on elevation.",
+            "properties": {
+              "style": {
+                "type": "string",
+                "enum": ["interior", "exterior", "sliding", "pocket", "bifold", "barn", "french"],
+                "description": "Door type. 'interior' and 'exterior' are hinged. 'sliding' and 'barn' slide. 'pocket' retracts into wall. 'bifold' folds. 'french' is a pair of hinged glass doors.",
+                "default": "interior"
+              },
+              "hinge_side": {
+                "type": "string",
+                "enum": ["left", "right"],
+                "description": "Which side the hinges are on, from the perspective of someone standing in this room facing the wall. 'left' means the door opens to the right."
+              },
+              "swing": {
+                "type": "string",
+                "enum": ["in", "out"],
+                "description": "Direction the door swings relative to this room. 'in' = door opens into this room. 'out' = door opens away from this room (into adjacent room or exterior)."
+              },
+              "fire_rated": {
+                "type": "boolean",
+                "description": "True if this is a fire-rated door (e.g., garage to house)."
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "window" } } },
+          "then": {
+            "description": "A window in a wall. Creates a gap in the wall with glazing. bottom_height is the sill height above finished floor.",
+            "properties": {
+              "style": {
+                "type": "string",
+                "enum": ["single_hung", "double_hung", "casement", "fixed", "sliding", "awning", "bay", "picture", "transom"],
+                "description": "Window operation type. Affects elevation rendering symbol.",
+                "default": "double_hung"
+              },
+              "tempered": {
+                "type": "boolean",
+                "description": "True if tempered/safety glass is required (e.g., within 18in of floor, near tubs)."
+              },
+              "egress": {
+                "type": "boolean",
+                "description": "True if this window meets egress requirements for a bedroom."
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "opening" } } },
+          "then": {
+            "description": "A pass-through or archway in a wall — a structural gap with no door. For cased openings or pass-throughs between rooms.",
+            "properties": {
+              "style": {
+                "type": "string",
+                "enum": ["cased", "arched", "pass_through"],
+                "description": "'cased' = rectangular opening with trim. 'arched' = curved top. 'pass_through' = half-wall counter opening.",
+                "default": "cased"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "enum": ["cabinet_upper", "cabinet_lower", "cabinet_full"] }
+            }
+          },
+          "then": {
+            "description": "A cabinet run on the wall. cabinet_lower is a base cabinet (floor to countertop, ~3 ft). cabinet_upper is a wall-hung cabinet (above countertop). cabinet_full is floor-to-ceiling (pantry, wardrobe).",
+            "properties": {
+              "depth": {
+                "type": "number",
+                "description": "How far the cabinet projects from the wall surface. Standard lower/upper kitchen cabinets: 2 ft (24in). Upper cabinets above counters: 1 ft (12in).",
+                "exclusiveMinimum": 0
+              },
+              "style": {
+                "type": "string",
+                "enum": ["standard", "corner_left", "corner_right", "open_shelf", "glass_front"],
+                "description": "Cabinet style variant. corner_left/right are diagonal corner fillers. open_shelf has no doors. glass_front has glazed doors.",
+                "default": "standard"
+              },
+              "finish": {
+                "type": "string",
+                "description": "Cabinet finish description, e.g. 'white shaker', 'natural maple', 'painted gray'. Free text for notes."
+              },
+              "countertop": {
+                "type": "string",
+                "description": "Countertop material on lower cabinets, e.g. 'granite', 'quartz', 'laminate'. Only meaningful for cabinet_lower."
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "appliance" } } },
+          "then": {
+            "description": "A built-in or freestanding appliance placed against the wall.",
+            "required": ["appliance_type"],
+            "properties": {
+              "appliance_type": {
+                "type": "string",
+                "enum": [
+                  "refrigerator", "range", "range_hood", "oven_wall", "microwave",
+                  "dishwasher", "washer", "dryer", "sink", "bathtub", "shower",
+                  "toilet", "water_heater", "furnace", "fireplace_insert"
+                ],
+                "description": "The specific appliance. Used to select the elevation rendering symbol."
+              },
+              "depth": {
+                "type": "number",
+                "description": "How far the appliance projects from the wall. Standard refrigerator: 2.5 ft. Standard range: 2 ft."
+              },
+              "model_note": {
+                "type": "string",
+                "description": "Optional model or spec note, e.g. '36-inch range, verify clearances'."
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "fireplace" } } },
+          "then": {
+            "description": "A fireplace built into or against the wall.",
+            "properties": {
+              "style": {
+                "type": "string",
+                "enum": ["wood_burning", "gas", "electric", "pellet"],
+                "description": "Fireplace fuel type."
+              },
+              "depth": {
+                "type": "number",
+                "description": "Firebox depth into the wall."
+              },
+              "surround_width": {
+                "type": "number",
+                "description": "Total width including surround/mantel, if wider than the firebox opening."
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "fixture" } } },
+          "then": {
+            "description": "A wall-mounted light fixture, exhaust fan, or similar.",
+            "properties": {
+              "fixture_type": {
+                "type": "string",
+                "enum": ["sconce", "exhaust_fan", "recessed_can", "ceiling_fan", "smoke_detector", "thermostat"],
+                "description": "The type of fixture. Used to select the elevation symbol."
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "beam" } } },
+          "then": {
+            "description": "A structural or decorative beam visible on the wall or ceiling junction.",
+            "properties": {
+              "beam_depth": {
+                "type": "number",
+                "description": "How far the beam projects from the wall or ceiling."
+              }
+            }
+          }
+        }
+      ]
+    }
+
+  }
+}
