@@ -4,12 +4,15 @@
  * FloorPlan to SVG Converter
  *
  * Reads a JSON floor plan (schema.json format) and generates an SVG drawing.
+ * Arguments may appear in any order.
  *
  * Floor plan mode (default):
  *   node src/floorplan-to-svg.js examples/house.json [output.svg]
+ *   node src/floorplan-to-svg.js examples/house.json [output.svg] --floorplan
  *
  * Elevation mode:
- *   node src/floorplan-to-svg.js examples/house.json [output.svg] --elevation <room_id> <north|south|east|west>
+ *   node src/floorplan-to-svg.js --elevation kitchen north examples/house.json [output.svg]
+ *   node src/floorplan-to-svg.js examples/house.json --elevation kitchen north [output.svg]
  *
  * Coordinate system
  *   Floor plan: origin (0,0) at building SW corner, x → east, y → north.
@@ -27,15 +30,54 @@ const path = require('path');
 
 function main() {
   const args = process.argv.slice(2);
+
+  const USAGE =
+    'Usage:\n' +
+    '  node floorplan-to-svg.js <input.json> [output.svg]\n' +
+    '  node floorplan-to-svg.js --elevation <room_id> <north|south|east|west> <input.json> [output.svg]';
+
   if (args.length === 0) {
-    console.error(
-      'Usage: node floorplan-to-svg.js <input.json> [output.svg]\n' +
-      '       node floorplan-to-svg.js <input.json> [output.svg] --elevation <room_id> <north|south|east|west>'
-    );
+    console.error(USAGE);
     process.exit(1);
   }
 
-  const inputFile = args[0];
+  // Parse flags (arguments may appear in any order)
+  let roomId   = null;
+  let wallDir  = null;
+  let inputFile = null;
+  let outputFile = null;
+
+  const elevIdx = args.indexOf('--elevation');
+  if (elevIdx !== -1) {
+    roomId  = args[elevIdx + 1];
+    wallDir = args[elevIdx + 2];
+    if (!roomId || !wallDir || roomId.startsWith('-') || wallDir.startsWith('-')) {
+      console.error('--elevation requires <room_id> <north|south|east|west>\n' + USAGE);
+      process.exit(1);
+    }
+    const WALLS = new Set(['north', 'south', 'east', 'west']);
+    if (!WALLS.has(wallDir)) {
+      console.error(`Wall direction must be one of: north south east west (got "${wallDir}")\n` + USAGE);
+      process.exit(1);
+    }
+    // Remaining args (excluding --elevation and its two values) are positional
+    const positional = args.filter((_, i) =>
+      i !== elevIdx && i !== elevIdx + 1 && i !== elevIdx + 2
+    );
+    inputFile  = positional.find(a => a.endsWith('.json'));
+    outputFile = positional.find(a => a.endsWith('.svg'));
+  } else {
+    // Strip --floorplan flag if present
+    const positional = args.filter(a => a !== '--floorplan');
+    inputFile  = positional.find(a => a.endsWith('.json'));
+    outputFile = positional.find(a => a.endsWith('.svg'));
+  }
+
+  if (!inputFile) {
+    console.error('No input .json file specified.\n' + USAGE);
+    process.exit(1);
+  }
+
   let doc;
   try {
     doc = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
@@ -44,23 +86,12 @@ function main() {
     process.exit(1);
   }
 
-  const elevIdx = args.indexOf('--elevation');
-  let svg, outputFile;
-
-  if (elevIdx !== -1) {
-    const roomId  = args[elevIdx + 1];
-    const wallDir = args[elevIdx + 2];
-    if (!roomId || !wallDir) {
-      console.error('--elevation requires <room_id> <north|south|east|west>');
-      process.exit(1);
-    }
-    // Output file is the second arg if it doesn't start with '--'
-    outputFile = (args[1] && !args[1].startsWith('--'))
-      ? args[1]
-      : path.join(path.dirname(inputFile), `${roomId}_${wallDir}.svg`);
+  let svg;
+  if (roomId && wallDir) {
+    outputFile = outputFile || path.join(path.dirname(inputFile), `${roomId}_${wallDir}.svg`);
     svg = generateElevation(doc, roomId, wallDir);
   } else {
-    outputFile = args[1] || inputFile.replace(/\.json$/, '.svg');
+    outputFile = outputFile || inputFile.replace(/\.json$/, '.svg');
     svg = generateFloorPlan(doc);
   }
 
