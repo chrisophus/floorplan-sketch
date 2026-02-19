@@ -466,45 +466,101 @@ function generateElevation(doc, roomId, wallDir) {
 
   svg += `  <g id="items">\n`;
   for (const item of wall.items) {
-    const cls   = ITEM_STYLES[item.type];
+    const cls = ITEM_STYLES[item.type];
     if (!cls) continue; // skip outlets, switches, etc.
 
-    const pos   = item.position    ?? 0;
-    const iw    = item.width       ?? 1;
-    const ih    = item.height      ?? ceilH(room, doc);
-    const bot   = item.bottom_height ?? 0;
+    const isCabinet = ['cabinet_lower', 'cabinet_upper', 'cabinet_full'].includes(item.type);
+    const pos = item.position ?? 0;
+    const iw  = item.width   ?? 1;
 
-    const tl = toEl(pos, bot + ih);
+    // Type-specific height/position defaults
+    let defH, defBot;
+    switch (item.type) {
+      case 'cabinet_lower': defH = 3;       defBot = 0;   break; // 36" floor to counter
+      case 'cabinet_upper': defH = 1.25;    defBot = 4.5; break;
+      case 'cabinet_full':  defH = ceiling; defBot = 0;   break;
+      default:              defH = ceiling; defBot = 0;
+    }
+    const ih  = item.height        ?? defH;
+    const bot = item.bottom_height ?? defBot;
+
+    const tl    = toEl(pos, bot + ih);
     const svgWi = iw * SCALE;
     const svgHi = ih * SCALE;
     const cx    = tl.x + svgWi / 2;
     const cy    = tl.y + svgHi / 2;
 
+    // Body rectangle
     svg += `    <rect x="${f(tl.x)}" y="${f(tl.y)}" width="${f(svgWi)}" height="${f(svgHi)}" class="${cls}"/>\n`;
 
-    // Window: glazing bars (horizontal sash divider)
+    // ── Window detail ──────────────────────────────────────────────────────
     if (item.type === 'window') {
-      const midY = tl.y + svgHi / 2;
-      svg += `    <line x1="${f(tl.x)}" y1="${f(midY)}" x2="${f(tl.x + svgWi)}" y2="${f(midY)}" class="win-sash"/>\n`;
-      // Sill line
+      const midY  = tl.y + svgHi / 2;
       const sillY = toEl(0, bot).y;
+      svg += `    <line x1="${f(tl.x)}" y1="${f(midY)}"  x2="${f(tl.x + svgWi)}" y2="${f(midY)}"  class="win-sash"/>\n`;
       svg += `    <line x1="${f(tl.x)}" y1="${f(sillY)}" x2="${f(tl.x + svgWi)}" y2="${f(sillY)}" class="dim-line"/>\n`;
     }
 
-    // Door: interior panel rectangle and knob dot
+    // ── Door detail ────────────────────────────────────────────────────────
     if (item.type === 'door') {
       const inset = SCALE * 0.1;
       svg += `    <rect x="${f(tl.x + inset)}" y="${f(tl.y + inset)}" width="${f(svgWi - inset * 2)}" height="${f(svgHi - inset * 2)}" class="door-panel"/>\n`;
     }
 
-    // Label (only if large enough to fit)
+    // ── Cabinet detail ─────────────────────────────────────────────────────
+    if (isCabinet) {
+      const twoDoors = iw >= 2.5; // 30" or wider → two doors
+      const stile    = Math.min(SCALE * 0.06, svgWi * 0.05); // frame inset
+      const rail     = Math.min(SCALE * 0.06, svgHi * 0.05);
+
+      if (twoDoors) {
+        const midX = tl.x + svgWi / 2;
+        // Center stile divider
+        svg += `    <line x1="${f(midX)}" y1="${f(tl.y)}" x2="${f(midX)}" y2="${f(tl.y + svgHi)}" style="stroke:#2c2c2c;stroke-width:1"/>\n`;
+        // Left door panel outline
+        svg += `    <rect x="${f(tl.x + stile)}" y="${f(tl.y + rail)}" width="${f(svgWi / 2 - stile * 1.5)}" height="${f(svgHi - rail * 2)}" style="fill:none;stroke:#2c2c2c;stroke-width:0.5"/>\n`;
+        // Right door panel outline
+        svg += `    <rect x="${f(midX + stile * 0.5)}" y="${f(tl.y + rail)}" width="${f(svgWi / 2 - stile * 1.5)}" height="${f(svgHi - rail * 2)}" style="fill:none;stroke:#2c2c2c;stroke-width:0.5"/>\n`;
+        // Pulls flanking center stile
+        const pullY = tl.y + svgHi * 0.5;
+        const pullL = Math.min(SCALE * 0.18, (svgWi / 2) * 0.28);
+        const gap   = stile * 0.5;
+        svg += `    <line x1="${f(midX - gap - pullL)}" y1="${f(pullY)}" x2="${f(midX - gap)}" y2="${f(pullY)}" style="stroke:#2c2c2c;stroke-width:2"/>\n`;
+        svg += `    <line x1="${f(midX + gap)}" y1="${f(pullY)}" x2="${f(midX + gap + pullL)}" y2="${f(pullY)}" style="stroke:#2c2c2c;stroke-width:2"/>\n`;
+      } else {
+        // Single door panel outline
+        svg += `    <rect x="${f(tl.x + stile)}" y="${f(tl.y + rail)}" width="${f(svgWi - stile * 2)}" height="${f(svgHi - rail * 2)}" style="fill:none;stroke:#2c2c2c;stroke-width:0.5"/>\n`;
+        // Center pull
+        const pullY = tl.y + svgHi * 0.5;
+        const pullL = Math.min(SCALE * 0.18, svgWi * 0.22);
+        svg += `    <line x1="${f(cx - pullL / 2)}" y1="${f(pullY)}" x2="${f(cx + pullL / 2)}" y2="${f(pullY)}" style="stroke:#2c2c2c;stroke-width:2"/>\n`;
+      }
+
+      // Countertop for base cabinets (1½" = 0.125 ft thick)
+      if (item.type === 'cabinet_lower') {
+        const ctH = 0.125 * SCALE;
+        svg += `    <rect x="${f(tl.x)}" y="${f(tl.y - ctH)}" width="${f(svgWi)}" height="${f(ctH)}" style="fill:#9a8a6a;stroke:#2c2c2c;stroke-width:0.8"/>\n`;
+      }
+
+      // Dimension labels (width in inches above, height in inches on left)
+      const wIn  = Math.round(iw * 12);
+      const hIn  = Math.round(ih * 12);
+      const dfs  = (SCALE * 0.28).toFixed(1);
+      const ctOff = item.type === 'cabinet_lower' ? 0.125 * SCALE : 0;
+      svg += `    <text x="${f(cx)}" y="${f(tl.y - ctOff - SCALE * 0.18)}" text-anchor="middle" font-size="${dfs}" class="label">${wIn}"</text>\n`;
+      svg += `    <text x="${f(tl.x - SCALE * 0.2)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-size="${dfs}" class="label" transform="rotate(-90,${f(tl.x - SCALE * 0.2)},${f(cy)})">${hIn}"</text>\n`;
+
+      continue; // skip generic label + floor-width text
+    }
+
+    // ── Generic label ──────────────────────────────────────────────────────
     const lbl = (ITEM_LABELS[item.type] ?? (() => item.type))(item);
     if (svgHi > SCALE * 0.6 && svgWi > SCALE * 0.8) {
       const fs = Math.min(SCALE * 0.4, svgWi * 0.15).toFixed(1);
       svg += `    <text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" class="label">${lbl}</text>\n`;
     }
 
-    // Dimension: width below floor line
+    // Width dimension below floor line
     const floorY = toEl(0, 0).y;
     svg += `    <text x="${f(cx)}" y="${f(floorY + SCALE * 0.55)}" text-anchor="middle" font-size="${(SCALE * 0.3).toFixed(1)}" class="label">${iw}'</text>\n`;
   }

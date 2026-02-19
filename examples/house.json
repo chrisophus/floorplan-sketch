@@ -35,6 +35,14 @@
           "exterior": true,
           "items": [
             {
+              "id": "kitchen_south_cab_left",
+              "type": "cabinet_lower",
+              "position": 0,
+              "width": 3.5,
+              "finish": "white shaker",
+              "note": "Base cabinet left of sink window (42\")"
+            },
+            {
               "id": "kitchen_south_window",
               "type": "window",
               "style": "double_hung",
@@ -43,6 +51,14 @@
               "bottom_height": 3.5,
               "height": 3.5,
               "note": "Window over kitchen sink"
+            },
+            {
+              "id": "kitchen_south_cab_right",
+              "type": "cabinet_lower",
+              "position": 6.5,
+              "width": 5.5,
+              "finish": "white shaker",
+              "note": "Base cabinet right of sink window (66\")"
             }
           ]
         },
@@ -63,6 +79,14 @@
               "note": "2'-10\" door into kitchen from living room"
             },
             {
+              "id": "kitchen_east_lower_cab",
+              "type": "cabinet_lower",
+              "position": 3.833,
+              "width": 7.167,
+              "finish": "white shaker",
+              "note": "Base cabinet run east wall, door to end (86\")"
+            },
+            {
               "id": "kitchen_east_upper_cab",
               "type": "cabinet_upper",
               "position": 5,
@@ -78,6 +102,30 @@
         "west": {
           "exterior": true,
           "items": [
+            {
+              "id": "kitchen_west_lower_a",
+              "type": "cabinet_lower",
+              "position": 0,
+              "width": 5,
+              "finish": "white shaker",
+              "note": "Base cabinet A, west wall (60\")"
+            },
+            {
+              "id": "kitchen_west_lower_b",
+              "type": "cabinet_lower",
+              "position": 5,
+              "width": 5,
+              "finish": "white shaker",
+              "note": "Base cabinet B, west wall (60\") — touches A"
+            },
+            {
+              "id": "kitchen_west_lower_c",
+              "type": "cabinet_lower",
+              "position": 10,
+              "width": 4,
+              "finish": "white shaker",
+              "note": "Base cabinet C, west wall (48\") — touches B"
+            },
             {
               "id": "kitchen_west_window",
               "type": "window",
