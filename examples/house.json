@@ -1,0 +1,295 @@
+{
+  "name": "Ranch House - Main Floor",
+  "units": "feet",
+  "wall_thickness": 0.5,
+  "ceiling_height": 9.0,
+  "rooms": [
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "depth": 14,
+      "note": "Open to dining room through archway on south wall",
+      "walls": {
+        "north": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "kitchen_north_window",
+              "type": "window",
+              "style": "double_hung",
+              "position": 3.5,
+              "width": 3,
+              "bottom_height": 3.5,
+              "height": 3.5,
+              "egress": false,
+              "note": "Window over kitchen sink"
+            }
+          ]
+        },
+        "south": {
+          "exterior": false,
+          "adjacent_room": "dining_room",
+          "items": [
+            {
+              "id": "kitchen_dining_opening",
+              "type": "opening",
+              "style": "cased",
+              "position": 2,
+              "width": 4,
+              "bottom_height": 0,
+              "height": 7
+            }
+          ]
+        },
+        "east": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "kitchen_east_window",
+              "type": "window",
+              "style": "casement",
+              "position": 4,
+              "width": 2.5,
+              "bottom_height": 4.5,
+              "height": 3,
+              "note": "High window above counter, left of range"
+            }
+          ]
+        },
+        "west": {
+          "exterior": false,
+          "adjacent_room": "living_room",
+          "items": [
+            {
+              "id": "kitchen_living_door",
+              "type": "door",
+              "style": "interior",
+              "position": 1,
+              "width": 2.833,
+              "bottom_height": 0,
+              "height": 6.833,
+              "hinge_side": "left",
+              "swing": "in",
+              "note": "2'-10\" interior door"
+            },
+            {
+              "id": "kitchen_west_upper_cab",
+              "type": "cabinet_upper",
+              "position": 4,
+              "width": 7,
+              "bottom_height": 4.5,
+              "height": 1.25,
+              "depth": 1,
+              "style": "standard",
+              "finish": "white shaker"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dining_room",
+      "name": "Dining Room",
+      "x": 0,
+      "y": 14,
+      "width": 12,
+      "depth": 10,
+      "walls": {
+        "north": {
+          "exterior": false,
+          "adjacent_room": "kitchen",
+          "items": [
+            {
+              "id": "kitchen_dining_opening",
+              "type": "opening",
+              "style": "cased",
+              "position": 2,
+              "width": 4,
+              "bottom_height": 0,
+              "height": 7,
+              "note": "Same opening as kitchen south wall — referenced here for north elevation rendering"
+            }
+          ]
+        },
+        "south": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "dining_south_door",
+              "type": "door",
+              "style": "french",
+              "position": 2,
+              "width": 6,
+              "bottom_height": 0,
+              "height": 6.833,
+              "hinge_side": "left",
+              "swing": "out",
+              "note": "French doors to patio"
+            }
+          ]
+        },
+        "east": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "dining_east_window",
+              "type": "window",
+              "style": "picture",
+              "position": 2,
+              "width": 5,
+              "bottom_height": 2.5,
+              "height": 4,
+              "note": "Large picture window with dining room view"
+            }
+          ]
+        },
+        "west": {
+          "exterior": false,
+          "adjacent_room": "living_room",
+          "items": [
+            {
+              "id": "dining_living_opening",
+              "type": "opening",
+              "style": "cased",
+              "position": 1.5,
+              "width": 5,
+              "bottom_height": 0,
+              "height": 7,
+              "note": "Wide cased opening between dining and living"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "living_room",
+      "name": "Living Room",
+      "x": 12,
+      "y": 0,
+      "width": 16,
+      "depth": 24,
+      "walls": {
+        "north": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "living_north_window_1",
+              "type": "window",
+              "style": "double_hung",
+              "position": 2,
+              "width": 3,
+              "bottom_height": 3,
+              "height": 4,
+              "egress": false
+            },
+            {
+              "id": "living_north_window_2",
+              "type": "window",
+              "style": "double_hung",
+              "position": 9,
+              "width": 3,
+              "bottom_height": 3,
+              "height": 4,
+              "egress": false
+            }
+          ]
+        },
+        "south": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "living_front_door",
+              "type": "door",
+              "style": "exterior",
+              "position": 5.5,
+              "width": 3,
+              "bottom_height": 0,
+              "height": 6.833,
+              "hinge_side": "right",
+              "swing": "in",
+              "note": "Main entry door"
+            },
+            {
+              "id": "living_south_window_1",
+              "type": "window",
+              "style": "double_hung",
+              "position": 11,
+              "width": 3,
+              "bottom_height": 3,
+              "height": 4,
+              "egress": false
+            }
+          ]
+        },
+        "east": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "living_east_window_1",
+              "type": "window",
+              "style": "casement",
+              "position": 3,
+              "width": 3,
+              "bottom_height": 3,
+              "height": 4,
+              "egress": false
+            },
+            {
+              "id": "living_fireplace",
+              "type": "fireplace",
+              "style": "gas",
+              "position": 9,
+              "width": 5,
+              "bottom_height": 0,
+              "height": 3.5,
+              "depth": 1.5,
+              "surround_width": 7,
+              "note": "Gas fireplace with 7ft tile surround and mantel"
+            },
+            {
+              "id": "living_east_window_2",
+              "type": "window",
+              "style": "casement",
+              "position": 16,
+              "width": 3,
+              "bottom_height": 3,
+              "height": 4,
+              "egress": false
+            }
+          ]
+        },
+        "west": {
+          "exterior": false,
+          "adjacent_room": "kitchen",
+          "items": [
+            {
+              "id": "kitchen_living_door",
+              "type": "door",
+              "style": "interior",
+              "position": 9.167,
+              "width": 2.833,
+              "bottom_height": 0,
+              "height": 6.833,
+              "hinge_side": "right",
+              "swing": "out",
+              "note": "Same door as kitchen west wall — swing direction is from living room perspective"
+            },
+            {
+              "id": "dining_living_opening",
+              "type": "opening",
+              "style": "cased",
+              "position": 14.5,
+              "width": 5,
+              "bottom_height": 0,
+              "height": 7,
+              "note": "Same opening as dining room west wall"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
