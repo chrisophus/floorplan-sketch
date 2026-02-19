@@ -116,7 +116,8 @@ function generateFloorPlan(doc) {
   let svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg"
      width="${svgW.toFixed(0)}" height="${svgH.toFixed(0)}"
-     viewBox="0 0 ${svgW.toFixed(0)} ${svgH.toFixed(0)}">
+     viewBox="0 0 ${svgW.toFixed(0)} ${svgH.toFixed(0)}"
+     overflow="visible">
   <title>${doc.name}</title>
   <rect width="${svgW.toFixed(0)}" height="${svgH.toFixed(0)}" fill="white"/>
   <style>

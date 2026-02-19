@@ -3,6 +3,9 @@
   "units": "feet",
   "wall_thickness": 0.5,
   "ceiling_height": 9.0,
+
+  "_layout_note": "Kitchen (0,0 12×14) is SW. Dining (0,14 12×10) is directly north of kitchen. Living (12,0 16×24) occupies the full east side. X increases east, Y increases north.",
+
   "rooms": [
     {
       "id": "kitchen",
@@ -11,25 +14,8 @@
       "y": 0,
       "width": 12,
       "depth": 14,
-      "note": "Open to dining room through archway on south wall",
       "walls": {
         "north": {
-          "exterior": true,
-          "items": [
-            {
-              "id": "kitchen_north_window",
-              "type": "window",
-              "style": "double_hung",
-              "position": 3.5,
-              "width": 3,
-              "bottom_height": 3.5,
-              "height": 3.5,
-              "egress": false,
-              "note": "Window over kitchen sink"
-            }
-          ]
-        },
-        "south": {
           "exterior": false,
           "adjacent_room": "dining_room",
           "items": [
@@ -40,26 +26,27 @@
               "position": 2,
               "width": 4,
               "bottom_height": 0,
-              "height": 7
+              "height": 7,
+              "note": "Cased pass-through between kitchen and dining"
+            }
+          ]
+        },
+        "south": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "kitchen_south_window",
+              "type": "window",
+              "style": "double_hung",
+              "position": 3.5,
+              "width": 3,
+              "bottom_height": 3.5,
+              "height": 3.5,
+              "note": "Window over kitchen sink"
             }
           ]
         },
         "east": {
-          "exterior": true,
-          "items": [
-            {
-              "id": "kitchen_east_window",
-              "type": "window",
-              "style": "casement",
-              "position": 4,
-              "width": 2.5,
-              "bottom_height": 4.5,
-              "height": 3,
-              "note": "High window above counter, left of range"
-            }
-          ]
-        },
-        "west": {
           "exterior": false,
           "adjacent_room": "living_room",
           "items": [
@@ -73,18 +60,33 @@
               "height": 6.833,
               "hinge_side": "left",
               "swing": "in",
-              "note": "2'-10\" interior door"
+              "note": "2'-10\" door into kitchen from living room"
             },
             {
-              "id": "kitchen_west_upper_cab",
+              "id": "kitchen_east_upper_cab",
               "type": "cabinet_upper",
-              "position": 4,
-              "width": 7,
+              "position": 5,
+              "width": 6,
               "bottom_height": 4.5,
               "height": 1.25,
               "depth": 1,
               "style": "standard",
               "finish": "white shaker"
+            }
+          ]
+        },
+        "west": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "kitchen_west_window",
+              "type": "window",
+              "style": "casement",
+              "position": 5,
+              "width": 2.5,
+              "bottom_height": 4.5,
+              "height": 3,
+              "note": "High casement window above counter"
             }
           ]
         }
@@ -99,6 +101,23 @@
       "depth": 10,
       "walls": {
         "north": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "dining_north_door",
+              "type": "door",
+              "style": "french",
+              "position": 2,
+              "width": 6,
+              "bottom_height": 0,
+              "height": 6.833,
+              "hinge_side": "left",
+              "swing": "out",
+              "note": "French doors to backyard patio"
+            }
+          ]
+        },
+        "south": {
           "exterior": false,
           "adjacent_room": "kitchen",
           "items": [
@@ -110,43 +129,11 @@
               "width": 4,
               "bottom_height": 0,
               "height": 7,
-              "note": "Same opening as kitchen south wall — referenced here for north elevation rendering"
-            }
-          ]
-        },
-        "south": {
-          "exterior": true,
-          "items": [
-            {
-              "id": "dining_south_door",
-              "type": "door",
-              "style": "french",
-              "position": 2,
-              "width": 6,
-              "bottom_height": 0,
-              "height": 6.833,
-              "hinge_side": "left",
-              "swing": "out",
-              "note": "French doors to patio"
+              "note": "Same opening as kitchen north wall"
             }
           ]
         },
         "east": {
-          "exterior": true,
-          "items": [
-            {
-              "id": "dining_east_window",
-              "type": "window",
-              "style": "picture",
-              "position": 2,
-              "width": 5,
-              "bottom_height": 2.5,
-              "height": 4,
-              "note": "Large picture window with dining room view"
-            }
-          ]
-        },
-        "west": {
           "exterior": false,
           "adjacent_room": "living_room",
           "items": [
@@ -159,6 +146,21 @@
               "bottom_height": 0,
               "height": 7,
               "note": "Wide cased opening between dining and living"
+            }
+          ]
+        },
+        "west": {
+          "exterior": true,
+          "items": [
+            {
+              "id": "dining_west_window",
+              "type": "window",
+              "style": "picture",
+              "position": 2,
+              "width": 5,
+              "bottom_height": 2.5,
+              "height": 4,
+              "note": "Large picture window"
             }
           ]
         }
@@ -213,7 +215,7 @@
               "note": "Main entry door"
             },
             {
-              "id": "living_south_window_1",
+              "id": "living_south_window",
               "type": "window",
               "style": "double_hung",
               "position": 11,
@@ -247,7 +249,7 @@
               "height": 3.5,
               "depth": 1.5,
               "surround_width": 7,
-              "note": "Gas fireplace with 7ft tile surround and mantel"
+              "note": "Gas fireplace with tile surround and mantel"
             },
             {
               "id": "living_east_window_2",
@@ -269,23 +271,23 @@
               "id": "kitchen_living_door",
               "type": "door",
               "style": "interior",
-              "position": 9.167,
+              "position": 1,
               "width": 2.833,
               "bottom_height": 0,
               "height": 6.833,
               "hinge_side": "right",
               "swing": "out",
-              "note": "Same door as kitchen west wall — swing direction is from living room perspective"
+              "note": "Same door as kitchen east wall; swing is from living room perspective"
             },
             {
               "id": "dining_living_opening",
               "type": "opening",
               "style": "cased",
-              "position": 14.5,
+              "position": 15.5,
               "width": 5,
               "bottom_height": 0,
               "height": 7,
-              "note": "Same opening as dining room west wall"
+              "note": "Same opening as dining east wall; position from living south = dining south (y=14) + 1.5 = 15.5"
             }
           ]
         }
